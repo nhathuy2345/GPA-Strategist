@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPA Strategist - Công cụ tính điểm Đại học</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: #f1c40f;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            color: #f1c40f;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2.5rem 0;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+        }
+
+        .page-title h2 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-title p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* Calculator Section */
+        .calculator-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 900px) {
+            .calculator-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .calculator-card, .result-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.8rem;
+            height: fit-content;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .card-header i {
+            color: var(--secondary-color);
+            font-size: 1.5rem;
+        }
+
+        .card-header h3 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        /* Subject Input */
+        .subject-input {
+            margin-bottom: 1.5rem;
+        }
+
+        .subject-row {
+            display: grid;
+            grid-template-columns: 3fr 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .subject-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-add {
+            background-color: var(--success-color);
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .btn-add:hover {
+            background-color: #219653;
+        }
+
+        .btn-delete {
+            background-color: var(--accent-color);
+            padding: 10px;
+            border-radius: 50%;
+            height: 40px;
+            width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-calculate {
+            background-color: var(--primary-color);
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .btn-calculate:hover {
+            background-color: #1a252f;
+        }
+
+        /* Result Section */
+        .result-display {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .gpa-result {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .gpa-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin: 0.5rem 0;
+        }
+
+        .gpa-status {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .grade-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 1.5rem;
+        }
+
+        .grade-item {
+            text-align: center;
+            padding: 1rem;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .grade-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .grade-label {
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        /* Features Section */
+        .features-section {
+            margin-top: 3rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.8rem;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h4 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            color: var(--primary-color);
+        }
+
+        .feature-card p {
+            color: #666;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2.5rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--secondary-color);
+        }
+
+        .footer-section p {
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 1.2rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 15px;
+            }
+            
+            .subject-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .grade-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>GPA <span>Strategist</span></h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#"><i class="fas fa-home"></i> Trang chủ</a></li>
+                    <li><a href="#"><i class="fas fa-calculator"></i> Tính điểm</a></li>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Hướng dẫn</a></li>
+                    <li><a href="#"><i class="fas fa-info-circle"></i> Giới thiệu</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Page Title -->
+        <div class="page-title">
+            <h2>Công cụ tính GPA Đại học</h2>
+            <p>Giúp bạn tính toán điểm trung bình học kỳ và dự đoán kết quả học tập</p>
+        </div>
+
+        <!-- Calculator Section -->
+        <section class="calculator-section">
+            <!-- Calculator Card -->
+            <div class="calculator-card">
+                <div class="card-header">
+                    <i class="fas fa-edit"></i>
+                    <h3>Nhập thông tin môn học</h3>
+                </div>
+                
+                <div id="subjects-container">
+                    <!-- Subject rows will be added here dynamically -->
+                    <div class="subject-input">
+                        <div class="subject-row">
+                            <div class="input-group">
+                                <label for="subject1">Tên môn học</label>
+                                <input type="text" id="subject1" placeholder="Ví dụ: Toán cao cấp">
+                            </div>
+                            <div class="input-group">
+                                <label for="credit1">Số tín chỉ</label>
+                                <select id="credit1">
+                                    <option value="1">1 tín chỉ</option>
+                                    <option value="2">2 tín chỉ</option>
+                                    <option value="3" selected>3 tín chỉ</option>
+                                    <option value="4">4 tín chỉ</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="grade1">Điểm</label>
+                                <select id="grade1">
+                                    <option value="4">A (4.0)</option>
+                                    <option value="3.7">B+ (3.7)</option>
+                                    <option value="3.3">B (3.3)</option>
+                                    <option value="3.0">C+ (3.0)</option>
+                                    <option value="2.7">C (2.7)</option>
+                                    <option value="2.3">D+ (2.3)</option>
+                                    <option value="2.0">D (2.0)</option>
+                                    <option value="1.5">F (1.5)</option>
+                                    <option value="0">F (0)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="add-subject" class="btn btn-add">
+                    <i class="fas fa-plus"></i> Thêm môn học
+                </button>
+                
+                <button id="calculate" class="btn btn-calculate">
+                    <i class="fas fa-calculator"></i> Tính GPA
+                </button>
+            </div>
+            
+            <!-- Result Card -->
+            <div class="result-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>Kết quả GPA</h3>
+                </div>
+                
+                <div class="result-display">
+                    <div class="gpa-result">
+                        <p>Điểm trung bình học kỳ</p>
+                        <div class="gpa-value" id="gpa-value">0.00</div>
+                        <div class="gpa-status" id="gpa-status">Chưa tính toán</div>
+                    </div>
+                    
+                    <div class="grade-summary">
+                        <div class="grade-item">
+                            <div class="grade-value" id="total-credits">0</div>
+                            <div class="grade-label">Tổng tín chỉ</div>
+                        </div>
+                        <div class="grade-item">
+                            <div class="grade-value" id="total-subjects">0</div>
+                            <div class="grade-label">Số môn học</div>
+                        </div>
+                        <div class="grade-item">
+                            <div class="grade-value" id="total-points">0.0</div>
+                            <div class="grade-label">Tổng điểm hệ 4</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem;">
+                    <h4 style="margin-bottom: 0.8rem; color: var(--primary-color);">Hướng dẫn sử dụng</h4>
+                    <p style="color: #666; font-size: 0.95rem;">
+                        1. Nhập tên môn học, số tín chỉ và điểm tương ứng.<br>
+                        2. Nhấn "Thêm môn học" để thêm nhiều môn.<br>
+                        3. Nhấn "Tính GPA" để xem kết quả điểm trung bình.<br>
+                        4. Bạn có thể xóa môn học bằng nút thùng rác.
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Features Section -->
+        <section class="features-section">
+            <div class="page-title">
+                <h2>Tính năng nổi bật</h2>
+                <p>Công cụ hỗ trợ học tập toàn diện cho sinh viên</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h4>Tính GPA chính xác</h4>
+                    <p>Tính điểm trung bình học kỳ theo hệ thống 4.0 với độ chính xác cao.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h4>Phân tích kết quả</h4>
+                    <p>Phân tích chi tiết kết quả học tập, đánh giá điểm mạnh và điểm yếu.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h4>Mục tiêu học tập</h4>
+                    <p>Giúp bạn đặt mục tiêu GPA và lập kế hoạch học tập phù hợp.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h4>Thiết kế responsive</h4>
+                    <p>Tương thích với mọi thiết bị: máy tính, tablet và điện thoại di động.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>Về GPA Strategist</h3>
+                <p>Công cụ tính điểm GPA được phát triển để hỗ trợ sinh viên trong việc theo dõi và cải thiện kết quả học tập.</p>
+                <p>Phiên bản: 1.0.1</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Liên hệ</h3>
+                <p><i class="fas fa-envelope"></i> Email: huylocknguyen@gmail.com</p>
+                <p><i class="fas fa-phone"></i> Điện thoại: 0865070207</p>
+                <p><i class="fas fa-map-marker-alt"></i> Địa chỉ: (Ẩn địa chỉ nhé!)</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Theo dõi chúng tôi</h3>
+                <p>Kết nối với chúng tôi trên các nền tảng mạng xã hội.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/nguyen.inh.nhat.huy.773868"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://profilecanhancuahuy.pages.dev/"><i class="fab fa-website"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container copyright">
+            <p>&copy; 2026 GPA Strategist. Tất cả các quyền được bảo lưu.</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const subjectsContainer = document.getElementById('subjects-container');
+        const addSubjectBtn = document.getElementById('add-subject');
+        const calculateBtn = document.getElementById('calculate');
+        const gpaValue = document.getElementById('gpa-value');
+        const gpaStatus = document.getElementById('gpa-status');
+        const totalCredits = document.getElementById('total-credits');
+        const totalSubjects = document.getElementById('total-subjects');
+        const totalPoints = document.getElementById('total-points');
+        
+        // Subject counter
+        let subjectCount = 1;
+        
+        // Add new subject row
+        function addSubjectRow() {
+            subjectCount++;
+            
+            const subjectRow = document.createElement('div');
+            subjectRow.className = 'subject-input';
+            subjectRow.innerHTML = `
+                <div class="subject-row">
+                    <div class="input-group">
+                        <label for="subject${subjectCount}">Tên môn học</label>
+                        <input type="text" id="subject${subjectCount}" placeholder="Ví dụ: Lập trình web">
+                    </div>
+                    <div class="input-group">
+                        <label for="credit${subjectCount}">Số tín chỉ</label>
+                        <select id="credit${subjectCount}">
+                            <option value="1">1 tín chỉ</option>
+                            <option value="2">2 tín chỉ</option>
+                            <option value="3" selected>3 tín chỉ</option>
+                            <option value="4">4 tín chỉ</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="grade${subjectCount}">Điểm</label>
+                        <select id="grade${subjectCount}">
+                            <option value="4">A (4.0)</option>
+                            <option value="3.7">B+ (3.7)</option>
+                            <option value="3.3">B (3.3)</option>
+                            <option value="3.0">C+ (3.0)</option>
+                            <option value="2.7">C (2.7)</option>
+                            <option value="2.3">D+ (2.3)</option>
+                            <option value="2.0">D (2.0)</option>
+                            <option value="1.5">F (1.5)</option>
+                            <option value="0">F (0)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-delete delete-subject" type="button">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            subjectsContainer.appendChild(subjectRow);
+            
+            // Add event listener to the delete button
+            const deleteBtn = subjectRow.querySelector('.delete-subject');
+            deleteBtn.addEventListener('click', function() {
+                if (subjectCount > 1) {
+                    subjectsContainer.removeChild(subjectRow);
+                    subjectCount--;
+                    updateSubjectCount();
+                }
+            });
+            
+            updateSubjectCount();
+        }
+        
+        // Update subject count display
+        function updateSubjectCount() {
+            const subjectInputs = document.querySelectorAll('.subject-input');
+            totalSubjects.textContent = subjectInputs.length;
+        }
+        
+        // Calculate GPA
+        function calculateGPA() {
+            let totalCreditPoints = 0;
+            let totalCreditHours = 0;
+            
+            // Get all subject rows
+            const subjectRows = document.querySelectorAll('.subject-input');
+            
+            // If no subjects, return
+            if (subjectRows.length === 0) {
+                displayResult(0, 0, 0);
+                return;
+            }
+            
+            // Calculate total credits and points
+            subjectRows.forEach((row, index) => {
+                const creditSelect = row.querySelector(`#credit${index + 1}`);
+                const gradeSelect = row.querySelector(`#grade${index + 1}`);
+                
+                if (creditSelect && gradeSelect) {
+                    const credits = parseFloat(creditSelect.value);
+                    const grade = parseFloat(gradeSelect.value);
+                    
+                    totalCreditHours += credits;
+                    totalCreditPoints += credits * grade;
+                }
+            });
+            
+            // Calculate GPA
+            const gpa = totalCreditHours > 0 ? totalCreditPoints / totalCreditHours : 0;
+            
+            // Display result
+            displayResult(gpa, totalCreditHours, totalCreditPoints);
+        }
+        
+        // Display result
+        function displayResult(gpa, credits, points) {
+            // Round to 2 decimal places
+            const roundedGPA = Math.round(gpa * 100) / 100;
+            const roundedPoints = Math.round(points * 10) / 10;
+            
+            // Update display values
+            gpaValue.textContent = roundedGPA.toFixed(2);
+            totalCredits.textContent = credits;
+            totalPoints.textContent = roundedPoints.toFixed(1);
+            updateSubjectCount();
+            
+            // Update status
+            if (roundedGPA >= 3.6) {
+                gpaStatus.textContent = "Xuất sắc";
+                gpaStatus.style.color = "#27ae60";
+                gpaValue.style.color = "#27ae60";
+            } else if (roundedGPA >= 3.2) {
+                gpaStatus.textContent = "Giỏi";
+                gpaStatus.style.color = "#2ecc71";
+                gpaValue.style.color = "#2ecc71";
+            } else if (roundedGPA >= 2.5) {
+                gpaStatus.textContent = "Khá";
+                gpaStatus.style.color = "#f39c12";
+                gpaValue.style.color = "#f39c12";
+            } else if (roundedGPA >= 2.0) {
+                gpaStatus.textContent = "Trung bình";
+                gpaStatus.style.color = "#e67e22";
+                gpaValue.style.color = "#e67e22";
+            } else {
+                gpaStatus.textContent = "Yếu";
+                gpaStatus.style.color = "#e74c3c";
+                gpaValue.style.color = "#e74c3c";
+            }
+        }
+        
+        // Initialize with sample data
+        function initializeSampleData() {
+            // Add 2 more sample subjects
+            addSubjectRow();
+            addSubjectRow();
+            
+            // Set sample data
+            document.getElementById('subject1').value = "Toán cao cấp";
+            document.getElementById('credit1').value = "3";
+            document.getElementById('grade1').value = "3.3";
+            
+            document.getElementById('subject2').value = "Lập trình C++";
+            document.getElementById('credit2').value = "3";
+            document.getElementById('grade2').value = "3.7";
+            
+            document.getElementById('subject3').value = "Tiếng Anh";
+            document.getElementById('credit3').value = "2";
+            document.getElementById('grade3').value = "4.0";
+            
+            // Calculate initial GPA
+            calculateGPA();
+        }
+        
+        // Event Listeners
+        addSubjectBtn.addEventListener('click', addSubjectRow);
+        calculateBtn.addEventListener('click', calculateGPA);
+        
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', initializeSampleData);
+    </script>
+</body>
+</html>
